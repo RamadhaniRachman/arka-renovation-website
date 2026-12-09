@@ -36,6 +36,30 @@ const projects = [
       "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=85",
     alt: "Rumah modern dengan desain fasad yang bersih",
   },
+  {
+    number: "04",
+    name: "Teras Senja",
+    type: "Renovasi ruang keluarga · 190 m²",
+    image:
+      "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=85",
+    alt: "Ruang keluarga modern dengan material natural",
+  },
+  {
+    number: "05",
+    name: "Rumah Akar",
+    type: "Konstruksi hunian · 275 m²",
+    image:
+      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85",
+    alt: "Rumah kontemporer dengan taman dan fasad terang",
+  },
+  {
+    number: "06",
+    name: "Ruang Teduh",
+    type: "Desain interior · 145 m²",
+    image:
+      "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85",
+    alt: "Interior hunian minimalis dengan pencahayaan hangat",
+  },
 ];
 
 const testimonials = [
@@ -132,9 +156,62 @@ function Counter({ value }: { value: number }) {
   return <motion.span ref={ref}>{roundedCount}</motion.span>;
 }
 
+
+type Project = (typeof projects)[number];
+
+const photoVariants = {
+  hidden: { opacity: 0, y: 32 },
+  visible: { opacity: 1, y: 0 },
+};
+
+function ProjectCard({ project, index, onOpen }: { project: Project; index: number; onOpen: () => void }) {
+  const photoRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: photoRef, offset: ["start end", "end start"] });
+  const imageY = useTransform(scrollYProgress, [0, 1], ["-7%", "7%"]);
+  const layoutClass = index === 1
+    ? "mt-[93px] max-[650px]:mt-0"
+    : index === 2
+      ? "col-start-1 -mt-[13px] w-[74%] max-[650px]:col-auto max-[650px]:mt-0 max-[650px]:w-full"
+      : "";
+  const ratioClass = index === 1
+    ? "aspect-[.98/1] max-[650px]:aspect-[1.12/1]"
+    : index === 2
+      ? "aspect-[1.05/1] max-[650px]:aspect-[1.12/1]"
+      : "aspect-[1.16/1]";
+
+  return (
+    <motion.button
+      type="button"
+      className={`group block w-full cursor-pointer border-0 bg-transparent p-0 text-left transition-transform ${layoutClass}`}
+      onClick={onOpen}
+      variants={photoVariants}
+      whileHover={{ y: -7 }}
+      whileTap={{ scale: 0.99 }}
+      layout
+    >
+      <motion.div ref={photoRef} className={`relative aspect-[1.15/1] overflow-hidden bg-[#ddd9d0] ${ratioClass}`}>
+        <motion.img
+          layoutId={`project-photo-${project.number}`}
+          className="absolute -inset-y-[8%] left-0 h-[116%] w-full object-cover transition-transform duration-[650ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.04]"
+          style={{ y: imageY }}
+          src={project.image}
+          alt={project.alt}
+          loading="lazy"
+        />
+        <span className="absolute bottom-[14px] right-[14px] grid h-9 w-9 place-items-center rounded-full bg-paper"><Arrow diagonal /></span>
+      </motion.div>
+      <span className="mt-4 grid grid-cols-[42px_1fr] max-[650px]:mt-3">
+        <span className="pt-1 text-[10px] text-[#89877c]">{project.number} —</span>
+        <span><strong className="block font-display text-lg font-medium leading-tight">{project.name}</strong><small className="mt-[5px] block text-[10px] text-[#77756c]">{project.type}</small></span>
+      </span>
+    </motion.button>
+  );
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [quoteIndex, setQuoteIndex] = useState(0);
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const { scrollYProgress, scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 700], [0, 110]);
   const whatsapp =
@@ -335,15 +412,6 @@ function App() {
             <span className="h-px w-12 bg-white/55" />
             <span>ARKA RENOVATION</span>
           </div>
-          <motion.a
-            href="#tentang"
-            className="absolute bottom-0 left-[6.1%] z-[1] flex h-[69px] items-center gap-[13px] text-[9px] tracking-[.18em] text-white/75 [writing-mode:vertical-rl] max-[650px]:left-[7%] max-[650px]:h-14"
-            animate={{ y: [0, 6, 0] }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <span>GULIR UNTUK MENJELAJAH</span>
-            <span className="h-[31px] w-px bg-white/60" />
-          </motion.a>
         </section>
 
         <section
@@ -428,8 +496,9 @@ function App() {
         >
           <motion.div
             className="section-heading"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            variants={{ hidden: { opacity: 0, y: 28 }, visible: { opacity: 1, y: 0, transition: { staggerChildren: 0.12 } } }}
+            initial="hidden"
+            whileInView="visible"
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.65, ease: "easeOut" }}
           >
@@ -505,50 +574,15 @@ function App() {
               bersama.
             </p>
           </motion.div>
-          <div className="grid grid-cols-[1.15fr_.85fr] items-start gap-x-[25px] gap-y-[47px] max-[650px]:grid-cols-1 max-[650px]:gap-y-[31px]">
+          <motion.div className="grid grid-cols-[1.15fr_.85fr] items-start gap-x-[25px] gap-y-[47px] max-[650px]:grid-cols-1 max-[650px]:gap-y-[31px]"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={{ visible: { transition: { staggerChildren: 0.14 } } }}>
             {projects.map((project, index) => (
-              <motion.a
-                className={`group block transition-transform ${index === 1 ? "mt-[93px] max-[650px]:mt-0" : ""} ${index === 2 ? "col-start-1 -mt-[13px] w-[74%] max-[650px]:col-auto max-[650px]:mt-0 max-[650px]:w-full" : ""}`}
-                href={whatsapp}
-                target="_blank"
-                rel="noreferrer"
-                key={project.number}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.65, ease: "easeOut" }}
-                whileHover={{ y: -7 }}
-                whileTap={{ scale: 0.99 }}
-              >
-                <div
-                  className={`relative aspect-[1.15/1] overflow-hidden bg-[#ddd9d0] ${index === 1 ? "aspect-[.98/1] max-[650px]:aspect-[1.12/1]" : index === 2 ? "aspect-[1.05/1] max-[650px]:aspect-[1.12/1]" : "aspect-[1.16/1]"}`}
-                >
-                  <img
-                    className="block h-full w-full object-cover transition-transform duration-[650ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.04]"
-                    src={project.image}
-                    alt={project.alt}
-                    loading="lazy"
-                  />
-                  <span className="absolute bottom-[14px] right-[14px] grid h-9 w-9 place-items-center rounded-full bg-paper">
-                    <Arrow diagonal />
-                  </span>
-                </div>
-                <div className="mt-4 grid grid-cols-[42px_1fr] max-[650px]:mt-3">
-                  <span className="pt-1 text-[10px] text-[#89877c]">
-                    {project.number} —
-                  </span>
-                  <span>
-                    <strong className="block font-display text-lg font-medium leading-tight">
-                      {project.name}
-                    </strong>
-                    <small className="mt-[5px] block text-[10px] text-[#77756c]">
-                      {project.type}
-                    </small>
-                  </span>
-                </div>
-              </motion.a>
+              <ProjectCard key={project.number} project={project} index={index} onOpen={() => setSelectedProject(project)} />
             ))}
-          </div>
+          </motion.div>
           <a
             className="mt-12 inline-block border-b border-[#aaa99e] pb-2 text-[12px] max-[650px]:mt-[35px]"
             href={whatsapp}
@@ -558,6 +592,32 @@ function App() {
             Bicarakan proyek Anda <Arrow />
           </a>
         </section>
+
+        <AnimatePresence>
+          {selectedProject && (
+            <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/85 p-5 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedProject(null)}>
+              <motion.div className="relative w-full max-w-5xl" layout onClick={(event) => event.stopPropagation()}>
+                <motion.button type="button" className="absolute -top-12 right-0 z-10 rounded-full border border-white/40 px-4 py-2 text-sm text-white" onClick={() => setSelectedProject(null)} aria-label="Tutup foto">Tutup ×</motion.button>
+                <motion.img
+                  key={selectedProject.number}
+                  layoutId={`project-photo-${selectedProject.number}`}
+                  className="max-h-[78vh] w-full rounded-sm object-contain"
+                  src={selectedProject.image}
+                  alt={selectedProject.alt}
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.18}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.x < -90) setSelectedProject(projects[(projects.indexOf(selectedProject) + 1) % projects.length]);
+                    if (info.offset.x > 90) setSelectedProject(projects[(projects.indexOf(selectedProject) - 1 + projects.length) % projects.length]);
+                  }}
+                  whileDrag={{ scale: 0.98, cursor: "grabbing" }}
+                />
+                <div className="mt-4 flex items-center justify-between text-white"><span className="font-display text-2xl">{selectedProject.name}</span><span className="text-sm text-white/70">Geser foto untuk melihat proyek lain</span></div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <section className="quote-section grid min-h-[490px] grid-cols-2 bg-[#44483c] text-[#f3f1e9] max-[650px]:grid-cols-1">
           <motion.div
@@ -646,14 +706,18 @@ function App() {
                 paling tepat.
               </p>
               <motion.a
-                className="mt-6 inline-flex items-center bg-ink px-[19px] py-4 text-[12px] text-paper transition-colors hover:bg-olive"
+                className="group mt-6 inline-flex items-center gap-2.5 rounded-full bg-ink px-5 py-3.5 text-xs font-medium tracking-[0.02em] text-paper transition-colors duration-200 hover:bg-olive"
                 href={whatsapp}
                 target="_blank"
-                rel="noreferrer"
-                whileHover={{ y: -3 }}
+                rel="noopener noreferrer"
+                whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 420, damping: 28 }}
               >
-                Mulai percakapan <Arrow diagonal />
+                <span>Mulai percakapan</span>
+                <span className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                  <Arrow diagonal />
+                </span>
               </motion.a>
             </motion.div>
             <div className="grid gap-[22px] pt-[9px] max-[650px]:mt-[42px] max-[650px]:grid-cols-2 max-[650px]:gap-x-3">
